@@ -62,8 +62,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The OpenMS branch a core built from source is built from when no core_ref is given.
-  OPENMS_CORE_DEFAULT_REF: develop
+  # The OpenMS branch a core built from source is built from when no core_ref is given:
+  # the one that removes the top-down tools, until that is merged into develop.
+  OPENMS_CORE_DEFAULT_REF: claude/topdown-removal
 
 jobs:
   build-and-test:
