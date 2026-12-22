@@ -1,0 +1,185 @@
+name: "Nightly"
+
+# Every night OpenMS-TopDown is built and tested against the current OpenMS
+# develop branch, built from source. The CI of OpenMS no longer compiles the top-down tools,
+# so this is where a change of the OpenMS API that breaks them shows up, a day
+# before the pull requests of this repository, which build against the published
+# nightly SDK, see it. Each run also refreshes the cached build of OpenMS develop that a
+# run of test.yml with core_mode=source uses (OPENMS_CORE_DEFAULT_REF there).
+#
+# Triggers:
+#  - repository_dispatch, event type 'openms-core-nightly': sent by the release workflow
+#    of OpenMS (job trigger-addon-nightly) once it has uploaded the OpenMS nightly
+#    installers, and only then. This builds, tests and deploys the Linux payloads, the
+#    Windows/macOS installers with their records and the documentation of the tools on
+#    top of them (job 'publish', release.yml), and runs the source build and tests
+#    against OpenMS develop (job 'test'). OpenMS makes no nightly on a day without a new
+#    commit on develop, or when its release fails; OpenMS-TopDown then publishes none either,
+#    instead of waiting for an archive folder that never appears. To send it by hand:
+#      gh api repos/OpenMS/OpenMS-TopDown/dispatches -f event_type=openms-core-nightly
+#    with a token that may dispatch workflows in this repository. OpenMS sends
+#    client_payload.version, the date YYYY.MM.DD of its nightly (default: the date of
+#    this run): the tools are built on that folder of the archive and uploaded next to
+#    it, also when the run starts after midnight UTC. An optional client_payload.ref
+#    (e.g. -f 'client_payload[ref]=develop') runs the source build and tests against
+#    that OpenMS branch, tag or commit instead of develop.
+#  - schedule: the source build and tests against OpenMS develop (job 'test') only, as a
+#    backstop. GitHub disables the schedule of a public repository after 60 days without
+#    activity in it, which a rarely changed repository reaches; a dispatch is not affected, and
+#    OpenMS sends one with each nightly, on the days its develop branch changed. A
+#    develop commit that a run of the day built already is taken from the cache
+#    (core_exact), so the second run of a day costs little.
+#  - workflow_dispatch: the source build and tests against a given OpenMS branch, tag
+#    or commit; the payloads, installers and documentation only if asked.
+#
+# A failure of an automatic run (the schedule, the dispatch from OpenMS) opens an issue
+# assigned to the maintainers (jobs 'report-test' and 'report-publish'), since nobody
+# watches these runs.
+on:
+  # TODO: enable once OpenMS develop no longer contains the top-down tools (OpenMS/OpenMS#11314):
+  # schedule:
+  #   - cron: "41 4 * * *"
+  repository_dispatch:
+    types: [openms-core-nightly]
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: "Branch, tag or commit of OpenMS/OpenMS to build and test against"
+        type: string
+        default: "develop"
+      publish:
+        description: "Also build and deploy the payloads, the installers with their records and the documentation on today's OpenMS nightly"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One job of each kind at a time across the runs of this workflow, the next one waiting:
+# the source builds (they refresh the cached core), the publishing and the reports of each
+# kind. The groups are those of the jobs, not of the runs, since a dispatch runs a source
+# build and the publishing at once. One group for two kinds would let a waiting job of the
+# one kind replace a waiting job of the other (GitHub keeps one pending job per group), and
+# that day's test or payloads would be lost.
+jobs:
+  test:
+    name: "Test against OpenMS ${{ inputs.core_ref || github.event.client_payload.ref || 'develop' }}"
+    concurrency:
+      group: nightly-openms-core-test
+      cancel-in-progress: false
+    uses: ./.github/workflows/test.yml
+    with:
+      core_mode: source
+      core_ref: ${{ inputs.core_ref || github.event.client_payload.ref || 'develop' }}
+      core_exact: true
+    secrets: inherit
+
+  publish:
+    name: "Nightly Payloads, Installers and Documentation"
+    # only on top of OpenMS nightly installers that exist (see Triggers above)
+    if: ${{ github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    concurrency:
+      group: nightly-openms-core-publish
+      cancel-in-progress: false
+    uses: ./.github/workflows/release.yml
+    with:
+      deploy: true
+      core_version: ${{ github.event.client_payload.version || '' }}
+    secrets: inherit
+
+  # One issue per kind of run ('test', 'publish') while it fails (tools/ci/nightly_report.sh):
+  # the first failure opens it, assigned to the logins in the repository variable
+  # NIGHTLY_FAILURE_ASSIGNEES (comma-separated; default timosachsenberg), each further
+  # failure adds a comment, and the next successful run of that kind closes it. A job that
+  # runs out of time counts as a failure; otherwise a cancelled or skipped kind changes
+  # nothing. Only the automatic runs report: the schedule and a dispatch without
+  # client_payload.ref (the one from OpenMS, or one sent by hand in its place); never a
+  # workflow_dispatch, a dispatch with client_payload.ref, or a run in a fork.
+  #
+  # One report job per kind, each right after its job: a report of the test that waited
+  # for the publishing of its run could come after the report of a newer test (the next
+  # test starts when this one ends) and close the issue that newer test opened. Each kind
+  # has its own group, one report at a time, so that two reports that both find no open
+  # issue of a failed kind do not both open one; one group for both kinds would let a
+  # waiting report of the one kind replace a waiting report of the other.
+  report-test:
+    name: "Report Failures (Test)"
+    needs: test
+    if: >-
+      ${{ always() && github.repository == 'OpenMS/OpenMS-TopDown' &&
+      github.event_name != 'workflow_dispatch' && !github.event.client_payload.ref }}
+    concurrency:
+      group: nightly-openms-core-report-test
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # a hanging API call must not hold the group of this kind's reports for GitHub's 6 hours
+    timeout-minutes: 10
+    permissions:
+      contents: read  # the script
+      actions: read   # the jobs of this run, for the issue
+      checks: read    # their annotations: a job that ran out of time ends as 'cancelled'
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      - name: Report the Source Build against OpenMS develop
+        run: bash tools/ci/nightly_report.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          ASSIGNEES: ${{ vars.NIGHTLY_FAILURE_ASSIGNEES || 'timosachsenberg' }}
+          KIND: test
+          RESULT: ${{ needs.test.result }}
+          JOB: "Test against OpenMS develop"
+          TITLE: "Nightly: OpenMS-TopDown fails against OpenMS develop"
+          WHAT: >-
+            OpenMS-TopDown does not build or pass its tests against OpenMS develop, built from
+            source. Usually a change of the OpenMS API that OpenMS-TopDown has to follow.
+
+  report-publish:
+    name: "Report Failures (Publish)"
+    needs: publish
+    if: >-
+      ${{ always() && needs.publish.result != 'skipped' &&
+      github.repository == 'OpenMS/OpenMS-TopDown' &&
+      github.event_name != 'workflow_dispatch' && !github.event.client_payload.ref }}
+    concurrency:
+      group: nightly-openms-core-report-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # a hanging API call must not hold the group of this kind's reports for GitHub's 6 hours
+    timeout-minutes: 10
+    permissions:
+      contents: read  # the script
+      actions: read   # the jobs of this run, for the issue
+      checks: read    # their annotations: a job that ran out of time ends as 'cancelled'
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      - name: Report the Payloads, Installers and Documentation
+        run: bash tools/ci/nightly_report.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          ASSIGNEES: ${{ vars.NIGHTLY_FAILURE_ASSIGNEES || 'timosachsenberg' }}
+          KIND: publish
+          RESULT: ${{ needs.publish.result }}
+          JOB: "Nightly Payloads, Installers and Documentation"
+          TITLE: "Nightly: the OpenMS-TopDown payloads, installers or documentation fail"
+          WHAT: >-
+            Building, testing or uploading the payloads, installers or documentation of
+            OpenMS-TopDown on the OpenMS nightly ${{ github.event.client_payload.version || 'of today' }}
+            failed.

@@ -1,0 +1,7 @@
+This package contains the TOPP tools of OpenMS for top-down proteomics:
+FLASHDeconv deconvolves spectra, FLASHTnT identifies proteoforms and
+FLASHAnnotator annotates the identified spectra.
+
+It is installed into the installation of OpenMS of the same version.
+
+For more information visit our website at www.OpenMS.de.

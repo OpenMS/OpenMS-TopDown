@@ -10,6 +10,12 @@ inputs:
     description: "'true' also installs doxygen for the documentation"
     required: false
     default: "false"
+  headers:
+    description: >-
+      'true' also installs Boost and Eigen (headers only) on Windows, which a core from the
+      OpenMS SDK does not bring; Linux and macOS always install them
+    required: false
+    default: "false"
 outputs:
   cmake_prefix:
     description: "Paths to add to CMAKE_PREFIX_PATH (';'-separated, may be empty)"
@@ -23,13 +29,24 @@ runs:
       shell: bash
       env:
         DOC: ${{ inputs.doc }}
+        HEADERS: ${{ inputs.headers }}
       run: |
         args=()
         if [[ "$DOC" != "true" ]]; then
           args+=(--skip-doc-deps)
         fi
         bash tools/ci/deps-windows.sh "${args[@]}"
-        echo "cmake_prefix=" >>"$GITHUB_OUTPUT"
+        # makensis of the runner's NSIS, for the installer (PACKAGE_TYPE nsis)
+        echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+
+        cmake_prefix=""
+        if [[ "$HEADERS" == "true" ]]; then
+          # with the vcpkg of the runner
+          "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install --triplet x64-windows \
+            boost-math boost-dynamic-bitset eigen3
+          cmake_prefix=$(cygpath -m "$VCPKG_INSTALLATION_ROOT/installed/x64-windows")
+        fi
+        echo "cmake_prefix=$cmake_prefix" >>"$GITHUB_OUTPUT"
 
     - name: "Dependencies: Linux"
       id: deps-linux

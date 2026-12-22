@@ -28,6 +28,8 @@ endif()
 project("OpenMS_TopDown" VERSION ${OPENMS_TOPDOWN_VERSION} LANGUAGES C CXX) # C: CRoaring, when it is fetched (cmake/find_dependencies.cmake)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/Modules")
+## the NSIS script of the Windows installer (NSIS.template.in), which CPack looks for here
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/Windows")
 
 if (MINGW OR MSYS)
   message(FATAL_ERROR "MSYS and/or MinGW are not supported! Please use a Visual Studio environment!")
@@ -76,13 +78,45 @@ option(ADDRESS_SANITIZER "Enable AddressSanitizer mode (quite slow)." OFF)
 #------------------------------------------------------------------------------
 # Build system macros
 #------------------------------------------------------------------------------
+include(${PROJECT_SOURCE_DIR}/cmake/build_system_macros.cmake)
 include(${PROJECT_SOURCE_DIR}/cmake/install_macros.cmake)
+
+#------------------------------------------------------------------------------
+# Packaging: an add-on package, installed on top of the package of the OpenMS core of
+# the same version (into its prefix). OpenMS/OpenMS-Distribution builds a combined DEB of
+# OpenMS and its add-ons from the install components of this project, and combined
+# Windows and macOS installers from the installers of the core and the add-ons.
+#------------------------------------------------------------------------------
+set(VALID_PACKAGE_TYPES "none" # make/make install
+                        "deb"  # Debian package, installed on top of the openms package
+                        "rpm"  # RPM package, installed on top of the openms package
+                        "pkg"  # macOS productbuild installer, installed into the OpenMS folder
+                        "nsis") # Windows installer, installed into the OpenMS installation
+set(PACKAGE_TYPE "none" CACHE STRING "Package type: ${VALID_PACKAGE_TYPES}")
+message(STATUS "Package type is '${PACKAGE_TYPE}'")
+is_valid_package(${PACKAGE_TYPE})
 
 ## The install component of the tools, their registry, their shared data and the licenses
 set(OPENMS_TOPDOWN_COMPONENT TopDown)
 
 ## The TOPP tools of this repository, declared in src/topp/executables.cmake
 set(OPENMS_TOPDOWN_TOOLS FLASHDeconv FLASHTnT FLASHAnnotator)
+
+## macOS code signing (as for the packages of OpenMS and OpenMS-TOPP-GUI; the tools load
+## the libraries of the core, which the hardened runtime allows only if both are signed by
+## the same team)
+##   SIGNING_IDENTITY - Developer ID Application certificate identity
+##   CPACK_PRODUCTBUILD_IDENTITY_NAME - Developer ID Installer certificate identity (for .pkg)
+if("${PACKAGE_TYPE}" STREQUAL "pkg")
+  if (NOT DEFINED SIGNING_IDENTITY OR "${SIGNING_IDENTITY}" STREQUAL "" OR "${SIGNING_IDENTITY}" STREQUAL "-")
+    message(WARNING "Trying to create a macOS package without SIGNING_IDENTITY being set. "
+                    "Using the ad hoc identity. The package will NOT be notarized.")
+    set(CPACK_BUNDLE_APPLE_CERT_APP "-")
+  else()
+    set(CPACK_BUNDLE_APPLE_CERT_APP "${SIGNING_IDENTITY}")
+    message(STATUS "Code signing identity: ${SIGNING_IDENTITY}")
+  endif()
+endif()
 
 #------------------------------------------------------------------------------
 # Build and install layout: the one of the OpenMS core, so that the tools installed
@@ -107,9 +141,14 @@ file(RELATIVE_PATH INSTALL_LIB_PATH_REL_TO_BIN /${INSTALL_BIN_DIR} /${INSTALL_LI
 #------------------------------------------------------------------------------
 # RPATH: installed into the core's prefix, the tools find the core's libraries next
 # to its own bin/ ($ORIGIN/../lib). OPENMS_TOPDOWN_RELOCATABLE=OFF also keeps the
-# directories of the linked libraries, so that they run wherever the core is.
+# directories of the linked libraries, so that they run wherever the core is. The
+# packages (PACKAGE_TYPE other than none) are always relocatable.
 #------------------------------------------------------------------------------
-option(OPENMS_TOPDOWN_RELOCATABLE "Install the tools without the build machine's library directories in their RPATH." OFF)
+option(OPENMS_TOPDOWN_RELOCATABLE "Binaries that do not depend on the build machine: no library directories of it in their RPATH, CRoaring compiled in." OFF)
+set(OPENMS_TOPDOWN_USE_RELOCATABLE_LAYOUT ${OPENMS_TOPDOWN_RELOCATABLE})
+if(NOT "${PACKAGE_TYPE}" STREQUAL "none")
+  set(OPENMS_TOPDOWN_USE_RELOCATABLE_LAYOUT ON)
+endif()
 if(UNIX)
   if(NOT DEFINED CMAKE_SKIP_BUILD_RPATH)
     set(CMAKE_SKIP_BUILD_RPATH FALSE)
@@ -121,7 +160,7 @@ if(UNIX)
     set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
     set(CMAKE_BUILD_WITH_INSTALL_NAME_DIR FALSE)
   endif()
-  if (NOT DEFINED CMAKE_INSTALL_RPATH_USE_LINK_PATH AND NOT OPENMS_TOPDOWN_RELOCATABLE)
+  if (NOT DEFINED CMAKE_INSTALL_RPATH_USE_LINK_PATH AND NOT OPENMS_TOPDOWN_USE_RELOCATABLE_LAYOUT)
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
   endif()
   if(NOT DEFINED CMAKE_INSTALL_RPATH)
@@ -171,5 +210,27 @@ install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
   RENAME LICENSE.txt
   PERMISSIONS OWNER_WRITE OWNER_READ GROUP_READ WORLD_READ
 )
+
+#------------------------------------------------------------------------------
+# Packages
+#------------------------------------------------------------------------------
+if(NOT "${PACKAGE_TYPE}" STREQUAL "none")
+  include(cmake/package_general.cmake)
+  if("${PACKAGE_TYPE}" STREQUAL "rpm")
+    set(CPACK_GENERATOR "RPM")
+    include(cmake/package_rpm.cmake)
+  elseif("${PACKAGE_TYPE}" STREQUAL "deb")
+    set(CPACK_GENERATOR "DEB")
+    include(cmake/package_deb.cmake)
+  elseif("${PACKAGE_TYPE}" STREQUAL "pkg")
+    set(CPACK_GENERATOR "productbuild")
+    include(cmake/package_mac_productbuild.cmake)
+  elseif("${PACKAGE_TYPE}" STREQUAL "nsis")
+    set(CPACK_GENERATOR "NSIS")
+    include(cmake/package_nsis.cmake)
+  endif()
+  include(CPack)
+  include(cmake/package_components.cmake)
+endif()
 
 include(cmake/messages.cmake)

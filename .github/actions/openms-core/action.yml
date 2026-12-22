@@ -21,7 +21,8 @@ description: >-
   top-down tools (an OpenMS that does lists them in its tool registry, which
   cmake/find_openms.cmake rejects). Then switch it to 'sdk'; Boost and Eigen, which the
   vcpkg dependencies of a core built from source provide, have to be installed on
-  Windows then. That is the only place to change: the workflows pass a mode only where
+  Windows then (the input 'headers' of the dependencies action; release.yml, which
+  always uses the SDK, sets it). That is the only place to change: the workflows pass a mode only where
   they need a specific one.
 
 inputs:

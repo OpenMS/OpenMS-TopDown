@@ -20,11 +20,16 @@ endif()
 
 #------------------------------------------------------------------------------
 # CRoaring (compressed bitmaps: the protein window index of FLASHGappedTaggerAlgorithm)
-# CRoaring is taken from vcpkg or the system if found, otherwise its sources are
+# CRoaring is taken from vcpkg or the system if found (not for relocatable binaries), otherwise its sources are
 # fetched via FetchContent and compiled below.
 # The minimum is checked here and not given to find_package(): CRoaring's package version file is written with SameMajorVersion
 # compatibility, so a request for 4.7 would reject 5.x.
-find_package(roaring QUIET CONFIG)
+# Relocatable binaries (OPENMS_TOPDOWN_RELOCATABLE, every PACKAGE_TYPE but none) always
+# compile the fetched sources in: a package must not depend on a libroaring of the build
+# machine.
+if(NOT OPENMS_TOPDOWN_USE_RELOCATABLE_LAYOUT)
+  find_package(roaring QUIET CONFIG)
+endif()
 if (roaring_FOUND AND NOT roaring_VERSION VERSION_LESS 4.7)
   set(OPENMS_TOPDOWN_ROARING_TARGET "roaring::roaring")
   message(STATUS "CRoaring: ${roaring_VERSION} (system, ${roaring_DIR})")

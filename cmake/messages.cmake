@@ -14,6 +14,7 @@ add_custom_target(targets
                   COMMAND ${CMAKE_COMMAND} -E echo "    all/ALL_BUILD   builds the tools and tests"
                   COMMAND ${CMAKE_COMMAND} -E echo "    test/RUN_TESTS  runs the tests (ctest)"
                   COMMAND ${CMAKE_COMMAND} -E echo "    doc             builds the documentation of the tools"
+                  COMMAND ${CMAKE_COMMAND} -E echo "    package         builds the package (configure with -DPACKAGE_TYPE=deb or rpm)"
                   COMMAND ${CMAKE_COMMAND} -E echo ""
                   COMMAND ${CMAKE_COMMAND} -E echo "=========================================================================="
                   COMMAND ${CMAKE_COMMAND} -E echo ""

@@ -46,4 +46,9 @@ fi
 (cd "$work_dir/chocolatey-packages/build" &&
   choco install -y --no-progress -s . "${packages[@]}")
 
+# A custom NSIS, which provides 8-k string support and has UltraModernUI
+# integrated already (for the installer, PACKAGE_TYPE=nsis):
+curl --no-progress-meter --fail --retry 3 --retry-all-errors -L -o "$work_dir/NSIS.tar.gz" https://raw.githubusercontent.com/OpenMS/NSIS/main/NSIS.tar.gz
+7z x -so "$work_dir/NSIS.tar.gz" | 7z x -si -ttar -aoa -o"C:/Program Files (x86)/NSIS/"
+
 rm -rf "$work_dir"

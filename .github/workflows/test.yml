@@ -2,7 +2,8 @@ name: "Build and Test"
 
 # Builds and tests OpenMS-TopDown against an OpenMS core without the top-down tools; where
 # the core comes from is decided by .github/actions/openms-core (for now a branch of OpenMS, built
-# from source and cached). core_ref builds another branch, tag or commit of OpenMS.
+# from source and cached). core_ref (the nightly workflow) builds another branch, tag or
+# commit of OpenMS.
 on:
   workflow_dispatch:
     inputs:
@@ -24,6 +25,24 @@ on:
         default: "nightly"
       core_version:
         description: "sdk: latest, a nightly date YYYY.MM.DD or a release X.Y.Z"
+        type: string
+        default: "latest"
+  # used by nightly.yml
+  workflow_call:
+    inputs:
+      core_mode:
+        type: string
+        default: ""
+      core_ref:
+        type: string
+        default: "develop"
+      core_exact:
+        type: boolean
+        default: false
+      core_channel:
+        type: string
+        default: "nightly"
+      core_version:
         type: string
         default: "latest"
   push:
@@ -72,6 +91,8 @@ jobs:
           compiler: ${{ matrix.compiler }}
           # doxygen for the documentation, which is built on Linux x64 (see below)
           doc: ${{ runner.os == 'Linux' && runner.arch == 'X64' && 'true' || 'false' }}
+          # Boost and Eigen (headers) on Windows: the SDK does not bring them
+          headers: ${{ inputs.core_mode == 'sdk' && 'true' || 'false' }}
 
       - name: Provide the OpenMS Core
         id: core
@@ -96,7 +117,11 @@ jobs:
           prefix_path: ${{ steps.core.outputs.prefix_path }};${{ steps.deps.outputs.cmake_prefix }}
           topp_bin_dir: ${{ steps.core.outputs.bin_dir }}
           core_version_fullstring: ${{ steps.core.outputs.version_fullstring }}
-          cmake_args: ${{ runner.os == 'Linux' && runner.arch == 'X64' && '-DENABLE_DOCS=ON' || '' }}
+          # Linux x64 also publishes the runtime payload, which must not depend on this
+          # runner: relocatable, with CRoaring linked in from its fetched sources
+          cmake_args: |
+            ${{ runner.os == 'Linux' && runner.arch == 'X64' && '-DENABLE_DOCS=ON' || '' }}
+            ${{ runner.os == 'Linux' && runner.arch == 'X64' && '-DOPENMS_TOPDOWN_RELOCATABLE=ON' || '' }}
 
       ############################################################################
       # Linux x64: the documentation (doc/html-topdown) and the runtime payload.
@@ -126,7 +151,7 @@ jobs:
           if-no-files-found: error
 
       # The runtime payload: the install component TopDown (executables, tool
-      # registry, license), stripped, with the RUNPATH of an installation
+      # registry, scoring model, licenses), stripped, with the RUNPATH of an installation
       # ($ORIGIN/../lib/), and its metadata: tool commit, core commit and version, the
       # GNU build IDs of the core libraries it was built against, the file inventory
       # and the checksum (tools/ci/payload.py). OpenMS-Distribution installs it

@@ -1,0 +1,7 @@
+Welcome to the installation of the OpenMS top-down tools.
+
+FLASHDeconv, FLASHTnT and FLASHAnnotator - deconvolution, proteoform identification and spectrum annotation for top-down proteomics
+
+They require OpenMS of the same version, which has to be installed first.
+
+For more information visit our website at www.OpenMS.de.

@@ -116,6 +116,12 @@ else()
     set(OPENMS_PACKAGE_VERSION_FULLSTRING "${OPENMS_PACKAGE_VERSION}-pre-${_td_refspec}-${_td_lc_date}")
   endif()
   set(_td_fullstring_source "the git state of this repository")
+  if(NOT "${PACKAGE_TYPE}" STREQUAL "none")
+    message(WARNING "The full version string of the OpenMS core is unknown (its CMake package does not "
+            "export it), so the package takes '${OPENMS_PACKAGE_VERSION_FULLSTRING}' from ${_td_fullstring_source}. "
+            "The packages are installed on top of the core package, whose version carries the "
+            "core's string: pass -DOPENMS_CORE_VERSION_FULLSTRING=<string of the core installer>.")
+  endif()
 endif()
 ## the part after "<version>-pre-" (empty for a release)
 string(REGEX REPLACE "^${OPENMS_PACKAGE_VERSION}(-pre-)?" "" OPENMS_PACKAGE_VERSION_PRERELEASE_IDENTIFIER
