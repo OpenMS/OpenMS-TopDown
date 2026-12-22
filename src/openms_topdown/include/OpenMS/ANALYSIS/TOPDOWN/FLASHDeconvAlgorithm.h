@@ -33,7 +33,7 @@ namespace OpenMS
   @ingroup Topdown
 */
 
-  class OPENMS_DLLAPI FLASHDeconvAlgorithm : public DefaultParamHandler, public ProgressLogger
+  class FLASHDeconvAlgorithm : public DefaultParamHandler, public ProgressLogger
   {
   public:
     /// default constructor

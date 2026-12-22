@@ -720,7 +720,7 @@ void FLASHTnTAlgorithm::setDefaultParams_()
   defaults_.setValue("scoring_model", "none",
                      "Learned PrSM scoring (needs -in_raw): a model whose linear choice score picks each spectrum's PrSM among its candidates and "
                      "whose gradient-boosted trees give the chosen PrSM's confidence, which replaces its score in the FDR (the combined score is kept "
-                     "as CombinedScore). 'default': the model shipped with OpenMS (share/OpenMS/TOPDOWN/FLASHTnT_scoring_model.txt; not used with "
+                     "as CombinedScore). 'default': the shipped model (share/OpenMS/TOPDOWN/FLASHTnT_scoring_model.txt; not used with "
                      "-native); 'none' (default): no model, the PrSM with the lowest q-value among the PrSMs of its own FDR class (then the determined one, then the combined score); otherwise a model file.",
                      {"advanced"});
   defaults_.setValue("protein_ranking", "best_score",
@@ -757,6 +757,15 @@ void FLASHTnTAlgorithm::setDefaultParams_()
                      {"advanced"});
   defaults_.setValidStrings("open_terminus_prsms", {"count", "separate"});
   defaultsToParam_();
+}
+
+// The scoring model shipped with the tools: next to the running executable (build tree or installation of OpenMS-TopDown), otherwise in the
+// share/OpenMS that libOpenMS uses.
+static std::string shippedScoringModel_()
+{
+  const std::string name = "TOPDOWN/FLASHTnT_scoring_model.txt";
+  const std::string next_to_tool = File::getExecutablePath() + "../share/OpenMS/" + name;
+  return File::exists(next_to_tool) ? next_to_tool : std::string(File::find(name));
 }
 
 // Learned PrSM scoring (scoring_model): a linear choice score over a candidate PrSM's features picks the spectrum's PrSM, and gradient-boosted
@@ -882,7 +891,7 @@ void FLASHTnTAlgorithm::updateMembers_()
   std::string scoring_file = param_.getValue("scoring_model").toString();
   if (scoring_file == "default")
   {
-    scoring_file = param_.getValue("native").toString() == "true" ? std::string("") : std::string(File::find("TOPDOWN/FLASHTnT_scoring_model.txt"));
+    scoring_file = param_.getValue("native").toString() == "true" ? std::string("") : shippedScoringModel_();
   }
   if (scoring_file == "none") scoring_file = "";
   scoring_model_ = scoring_file.empty() ? nullptr : LearnedScoringModel::load(scoring_file);

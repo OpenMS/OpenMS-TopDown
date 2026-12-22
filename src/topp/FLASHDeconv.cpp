@@ -6,6 +6,8 @@
 // $Authors: Kyowon Jeong, Jihyung Kim $
 // --------------------------------------------------------------------------
 //#define TRAIN_OUT  //
+#include "TopDownDocumentationURL.h"
+
 #include <OpenMS/ANALYSIS/TOPDOWN/DeconvolvedSpectrum.h>
 #include <OpenMS/CONCEPT/LogStream.h>
 #include <fstream>
@@ -65,6 +67,11 @@ public:
                {Citation {"Jeong K, Kim J, Gaikwad M et al.", "FLASHDeconv: Ultrafast, High-Quality Feature Deconvolution for Top-Down Proteomics",
                           "Cell Syst 2020 Feb 26;10(2):213-218.e6", "10.1016/j.cels.2020.01.003"}})
   {
+  }
+
+  std::string getDocumentationURL() const override
+  {
+    return TopDown::documentationURL("FLASHDeconv");
   }
 
 protected:

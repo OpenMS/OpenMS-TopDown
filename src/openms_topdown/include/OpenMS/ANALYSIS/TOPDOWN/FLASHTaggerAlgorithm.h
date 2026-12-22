@@ -35,7 +35,7 @@ namespace OpenMS
 @ingroup Topdown
 */
 
-class OPENMS_DLLAPI FLASHTaggerAlgorithm : public DefaultParamHandler, public ProgressLogger
+class FLASHTaggerAlgorithm : public DefaultParamHandler, public ProgressLogger
 {
 public:
   /// constructor
@@ -94,7 +94,7 @@ public:
                           const double max_mod_mass = 0);
 
   /// tag-derived shifts of one candidate protein: protein residue sum up to the tag minus the tag flanking mass, with that flanking mass
-  struct OPENMS_DLLAPI ProteinShifts
+  struct ProteinShifts
   {
     std::vector<double> n_shifts, n_flanks, c_shifts, c_flanks;
     /// index of the protein in the database (the residue sums passed to runMatchingExact)

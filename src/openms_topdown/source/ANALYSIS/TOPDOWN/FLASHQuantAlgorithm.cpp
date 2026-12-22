@@ -10,7 +10,7 @@
 #include <OpenMS/ANALYSIS/TOPDOWN/TopDownHelperClasses.h>
 #include <OpenMS/CONCEPT/LogStream.h>
 #include <OpenMS/DATASTRUCTURES/Matrix.h>
-#include <OpenMS/DATASTRUCTURES/MatrixEigen.h>
+#include "MatrixEigenView.h"
 #include <OpenMS/ML/NNLS/NonNegativeLeastSquaresSolver.h>
 #include <OpenMS/FEATUREFINDER/EGHTraceFitter.h>
 #include <OpenMS/FEATUREFINDER/MassTraceDetection.h>
@@ -2104,7 +2104,7 @@ namespace OpenMS
 
       if (this->shared_output_requested_)
       {
-        auto theo_vec = eigenView(theo_matrix).col(col);
+        auto theo_vec = TopDown::eigenView(theo_matrix).col(col);
         std::vector<double> this_col(theo_vec.begin(), theo_vec.end());
         feat.setTheoreticalShapes(*lmt_ptr, this_col, calculated_ratio[col]);
       }

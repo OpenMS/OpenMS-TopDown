@@ -6,6 +6,8 @@
 // $Authors: Kyowon Jeong $
 // --------------------------------------------------------------------------
 
+#include "TopDownDocumentationURL.h"
+
 #include <OpenMS/ANALYSIS/TOPDOWN/DeconvolvedSpectrum.h>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHAnnotatorAlgorithm.h>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHDeconvAlgorithm.h>
@@ -107,6 +109,11 @@ public:
       TOPPBase("FLASHTnT",
                "FLASHTnT to generate de novo sequence tags from TDP spectrum and match them against proteome DB for proteoform identification.")
   {
+  }
+
+  std::string getDocumentationURL() const override
+  {
+    return TopDown::documentationURL("FLASHTnT");
   }
 
 protected:

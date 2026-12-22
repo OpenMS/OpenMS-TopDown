@@ -33,7 +33,7 @@ namespace OpenMS
    * best held that protein in 94.6 % of the spectra (gapped-tag stage 89.2 %), the union of the 100 best by score and by matched tags in
    * 93.8 % (86.8 %).
    */
-  class OPENMS_DLLAPI FLASHTnTCandidateRanker
+  class FLASHTnTCandidateRanker
   {
   public:
     /// the spectrum: its deconvolved masses (ascending) and the ion type offsets from the residue sums (prefix: c ions NH3; suffix: z

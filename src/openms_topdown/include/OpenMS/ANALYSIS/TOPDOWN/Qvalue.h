@@ -23,7 +23,7 @@ namespace OpenMS
 @ingroup Topdown
 */
 
-  class OPENMS_DLLAPI Qvalue
+  class Qvalue
   {
   public:
     typedef FLASHHelperClasses::LogMzPeak LogMzPeak;

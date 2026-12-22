@@ -6,6 +6,8 @@
 // $Authors: Kyowon Jeong $
 // --------------------------------------------------------------------------
 
+#include "TopDownDocumentationURL.h"
+
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHAnnotatorAlgorithm.h>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHDeconvAlgorithm.h>
 #include <OpenMS/APPLICATIONS/TOPPBase.h>
@@ -91,6 +93,11 @@ public:
                "Annotates FLASHTnT PrSMs on the raw MS2 spectra with fragment isotope envelopes and scores them against the chance "
                "match rate.")
   {
+  }
+
+  std::string getDocumentationURL() const override
+  {
+    return TopDown::documentationURL("FLASHAnnotator");
   }
 
 protected:

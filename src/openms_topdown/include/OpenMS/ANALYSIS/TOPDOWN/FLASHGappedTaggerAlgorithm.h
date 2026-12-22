@@ -36,7 +36,7 @@ at an empty intersection). Differences: the tolerance of a gap or an offset is t
 two masses (not a fraction of the gap), and every mass bin the tolerance window touches is looked up; landings are reported for
 the extension rather than counted per protein.
 */
-class OPENMS_DLLAPI FLASHGappedTaggerAlgorithm : public DefaultParamHandler
+class FLASHGappedTaggerAlgorithm : public DefaultParamHandler
 {
 public:
   /// a gapped tag placed on a protein

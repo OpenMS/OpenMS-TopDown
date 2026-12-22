@@ -26,7 +26,7 @@ namespace OpenMS
      @ingroup FileIO
 **/
 
-  class OPENMS_DLLAPI FLASHDeconvFeatureFile
+  class FLASHDeconvFeatureFile
   {
   public:
     /// write header line for regular file output; with @p write_abundance, the columns Abundance and AbundanceTraceCount (FLASHDeconv -quant) are appended

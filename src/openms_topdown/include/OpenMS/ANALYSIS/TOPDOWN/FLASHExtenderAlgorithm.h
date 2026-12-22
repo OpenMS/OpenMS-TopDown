@@ -36,7 +36,7 @@ class ProteoformDatabase;
 @ingroup Topdown
 */
 
-class OPENMS_DLLAPI FLASHExtenderAlgorithm : public DefaultParamHandler, public ProgressLogger
+class FLASHExtenderAlgorithm : public DefaultParamHandler, public ProgressLogger
 {
 public:
   /// constructor
@@ -253,7 +253,7 @@ private:
   };
 
   /// Protein hit information that should be retained throughout the run.
-  struct OPENMS_DLLAPI HitInformation
+  struct HitInformation
   {
   public:
     /// vertices already reached when building the DAG. A set, not a bitset over the whole vertex space: that space (spectrum nodes x

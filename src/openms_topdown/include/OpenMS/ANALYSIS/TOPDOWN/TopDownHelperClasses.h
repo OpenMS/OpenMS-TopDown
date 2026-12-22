@@ -38,10 +38,10 @@ namespace OpenMS
    * iii) DAG - the graph for sequence tagging in FLASHTaggerAlgorithm and for proteoform characterization in FLASHExtenderAlgorithm
    * iv) functions that read the input spectra, tell their fragmentation, and read and write modifications and ProForma
    */
-  struct OPENMS_DLLAPI TopDownHelperClasses
+  struct TopDownHelperClasses
   {
     /// Mass feature (Deconvolved masses in spectra are traced by Mass tracing to generate mass features - like LC-MS features).
-    struct OPENMS_DLLAPI MassFeature
+    struct MassFeature
     {
     public:
       /// feature index;
@@ -80,7 +80,7 @@ namespace OpenMS
 
     /// Sequence tag used for FLASHTaggerAlgorithm. No mass gap is allowed in the seq.
     /// The mass gap containing tag should be enumerated into multiple Tag instances from outside.
-    class OPENMS_DLLAPI Tag
+    class Tag
     {
     public:
       /// constructor
@@ -169,7 +169,7 @@ namespace OpenMS
        growing array copied all pages at every reallocation); clear() keeps the blocks for the next use, and a page is zeroed when it is
        handed out again (a new block is zero already).
     */
-    class OPENMS_DLLAPI VisitedVertexSet
+    class VisitedVertexSet
     {
     public:
       /// true if vertex was not in the set
@@ -286,7 +286,7 @@ namespace OpenMS
       }
     };
 
-    class OPENMS_DLLAPI DAG
+    class DAG
     {
     public:
       DAG()
@@ -546,7 +546,7 @@ namespace OpenMS
       Not supported (Exception::ParseError): chimeras (+), several chains (//), cross-links and branches (`#XL`, `#BRANCH`), isotope labels
       (<13C>), adducts as charge (/[Na:z+1]), names ((>name)), ambiguous residues ((?DQ)) and residues other than the 20, U and O.
     */
-    struct OPENMS_DLLAPI ProFormaModification
+    struct ProFormaModification
     {
       /// where a modification sits
       enum class Site

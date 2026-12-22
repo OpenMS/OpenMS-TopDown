@@ -17,7 +17,7 @@
 
 namespace OpenMS
 {
-  class OPENMS_DLLAPI FLASHTnTFile
+  class FLASHTnTFile
 {
   public:
     /// write header line for tag output file

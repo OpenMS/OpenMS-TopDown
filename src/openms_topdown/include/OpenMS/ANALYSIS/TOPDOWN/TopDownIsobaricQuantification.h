@@ -25,7 +25,7 @@ namespace OpenMS
   @ingroup Topdown
   */
 
-  class OPENMS_DLLAPI TopDownIsobaricQuantification : public DefaultParamHandler
+  class TopDownIsobaricQuantification : public DefaultParamHandler
   {
   public:
     /// constructor

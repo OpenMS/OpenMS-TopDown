@@ -29,7 +29,7 @@ namespace OpenMS
   @ingroup Topdown
   */
 
-  class OPENMS_DLLAPI MassFeatureTrace : public DefaultParamHandler
+  class MassFeatureTrace : public DefaultParamHandler
   {
   public:
     typedef FLASHHelperClasses::PrecalculatedAveragine PrecalculatedAveragine;

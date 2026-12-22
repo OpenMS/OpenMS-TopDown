@@ -59,11 +59,11 @@ target-decoy competition, e.g. the scores of decoy-protein PrSMs.
 
 @ingroup Topdown
 */
-class OPENMS_DLLAPI FLASHAnnotatorAlgorithm : public DefaultParamHandler
+class FLASHAnnotatorAlgorithm : public DefaultParamHandler
 {
 public:
   /// a centroided spectrum as flat arrays, sorted by m/z, without zero-intensity peaks
-  struct OPENMS_DLLAPI PeakArrays
+  struct PeakArrays
   {
     std::vector<double> mzs;
     std::vector<double> intensities;
@@ -76,7 +76,7 @@ public:
   };
 
   /// a blind modification: its mass and its 0-based inclusive residue range in the proteoform
-  struct OPENMS_DLLAPI Modification
+  struct Modification
   {
     double mass = 0;
     int start = 0;
@@ -84,7 +84,7 @@ public:
   };
 
   /// a PrSM to annotate
-  struct OPENMS_DLLAPI PrSM
+  struct PrSM
   {
     /// proteoform sequence (one-letter codes, without modifications)
     std::string sequence;
@@ -102,7 +102,7 @@ public:
   };
 
   /// a terminal fragment hypothesis
-  struct OPENMS_DLLAPI Fragment
+  struct Fragment
   {
     /// index into getIonTypes()
     int ion_type = 0;
@@ -117,7 +117,7 @@ public:
   };
 
   /// an accepted isotope envelope
-  struct OPENMS_DLLAPI Envelope
+  struct Envelope
   {
     /// index into getIonTypes(), or for an internal fragment into getInternalIonTypes()
     int ion_type = 0;
@@ -149,7 +149,7 @@ public:
     annotation of a PrSM. Values are -1 when not computed (no spectrum, unknown residue; for the scores also no decoy shifts
     or no fragment hypothesis), except llr and calibration_ppm, which can be negative and are then NaN.
   */
-  struct OPENMS_DLLAPI Result
+  struct Result
   {
     bool annotated = false;
     std::vector<Envelope> envelopes;
@@ -249,14 +249,14 @@ public:
   static double getAverageMass(const std::string& sequence);
 
   /// one protein of an isolated ion: its name and the average monomer masses it may have (e.g. with and without the initiator Met)
-  struct OPENMS_DLLAPI OligomerProtein
+  struct OligomerProtein
   {
     std::string name;
     std::vector<std::pair<std::string, double>> masses; ///< (source, average mass)
   };
 
   /// a composition of an isolated ion: copies per protein (in the order of the proteins given), one mass per protein, at one charge
-  struct OPENMS_DLLAPI OligomerCandidate
+  struct OligomerCandidate
   {
     std::vector<int> copies;
     std::vector<int> variant;          ///< index into OligomerProtein::masses per protein (-1: no copy)
@@ -360,7 +360,7 @@ public:
                                  double p_max = 1e-3);
 
   /// a candidate proteoform of one protein in one spectrum, for chooseCandidate
-  struct OPENMS_DLLAPI Candidate
+  struct Candidate
   {
     /// 0: the proteoform reported without the choice; then the alternatives
     int rank = 0;

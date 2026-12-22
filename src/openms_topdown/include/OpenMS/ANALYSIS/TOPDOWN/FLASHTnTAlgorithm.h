@@ -35,7 +35,7 @@ struct LearnedScoringModel;
 @ingroup Topdown
 */
 
-class OPENMS_DLLAPI FLASHTnTAlgorithm : public DefaultParamHandler, public ProgressLogger
+class FLASHTnTAlgorithm : public DefaultParamHandler, public ProgressLogger
 {
 public:
   /// constructor

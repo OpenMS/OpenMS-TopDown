@@ -32,7 +32,7 @@
 using namespace std;
 namespace OpenMS
 {
-  class OPENMS_DLLAPI FLASHQuantAlgorithm :
+  class FLASHQuantAlgorithm :
       public ProgressLogger,
       public DefaultParamHandler
 {

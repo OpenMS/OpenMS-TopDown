@@ -19,7 +19,7 @@ namespace FLASHQuantHelper
   /**
    * @brief Internal structure to store MassTrace and its additional information
    * */
-  class OPENMS_DLLAPI FeatureSeed
+  class FeatureSeed
   {
   public:
     /// default constructor
@@ -126,7 +126,7 @@ namespace FLASHQuantHelper
   /**
    * @brief vector class for mass traces from same molecule, different charges and isotope indices
    * */
-  class OPENMS_DLLAPI FeatureGroup
+  class FeatureGroup
   {
   public :
     /// default constructor
@@ -271,7 +271,7 @@ namespace FLASHQuantHelper
     void setFDGroup(int g) { fd_group_ = g; }
   };
 
-  class OPENMS_DLLAPI CmpFeatureSeedByRT
+  class CmpFeatureSeedByRT
   {
   public:
     bool operator()(const FeatureSeed& x, const FeatureSeed& y) const
@@ -283,7 +283,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  class OPENMS_DLLAPI CmpFeatureSeedByMZ
+  class CmpFeatureSeedByMZ
   {
   public:
     bool operator()(const FeatureSeed* x, const FeatureSeed* y) const
@@ -292,7 +292,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  class OPENMS_DLLAPI CmpFeatureSeedByIntensity
+  class CmpFeatureSeedByIntensity
   {
   public:
     bool operator()(const FeatureSeed* x, const FeatureSeed* y) const
@@ -302,7 +302,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  class OPENMS_DLLAPI CmpFeatureGroupByScore
+  class CmpFeatureGroupByScore
   {
   public:
     bool operator()(const FeatureGroup* x, const FeatureGroup* y) const
@@ -316,7 +316,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  class OPENMS_DLLAPI CmpFeatureGroupByIntensity
+  class CmpFeatureGroupByIntensity
   {
   public:
     bool operator()(const FeatureGroup* x, const FeatureGroup* y) const
@@ -325,7 +325,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  class OPENMS_DLLAPI CmpFeatureGroupPointersByMass
+  class CmpFeatureGroupPointersByMass
   {
   public:
     bool operator()(const FeatureGroup* x, const FeatureGroup* y) const
@@ -334,7 +334,7 @@ namespace FLASHQuantHelper
     }
   };
 
-  struct OPENMS_DLLAPI Feature
+  struct Feature
   {
   public:
     std::vector<FeatureSeed> unique_traces;

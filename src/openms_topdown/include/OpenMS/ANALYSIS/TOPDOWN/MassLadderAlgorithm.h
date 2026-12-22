@@ -42,7 +42,7 @@ only read it, so spectra can be searched in parallel. A search returns plain can
 the best ion type of each side as a ladder spanning residues of the protein), from which the caller makes its tags and protein hits.
 @ingroup Topdown
 */
-class OPENMS_DLLAPI MassLadderAlgorithm
+class MassLadderAlgorithm
 {
 public:
   /// precursor ladders: a window needs this many matched ladder positions to be a candidate (the prototype's calibrated setting)

@@ -27,5 +27,5 @@ namespace OpenMS
     - under valgrind, where /proc/self/exe is valgrind's own executable, or when argv[0] names another file than /proc/self/exe
       (started through the dynamic loader, or a link with another name).
   */
-  OPENMS_DLLAPI void useTransparentHugePages(const char** argv);
+  void useTransparentHugePages(const char** argv);
 } // namespace OpenMS

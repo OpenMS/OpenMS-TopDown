@@ -20,7 +20,7 @@ namespace OpenMS
      @ingroup FileIO
 **/
 
-  class OPENMS_DLLAPI FLASHDeconvSpectrumFile
+  class FLASHDeconvSpectrumFile
   {
   public:
     /**

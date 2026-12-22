@@ -13,7 +13,6 @@
 #include <OpenMS/CONCEPT/LogStream.h>
 #include <OpenMS/FORMAT/FileHandler.h>
 #include <OpenMS/FORMAT/MzMLFile.h>
-#include <OpenMS/FORMAT/ThermoRawFile.h>
 #include <OpenMS/IONMOBILITY/IMTypes.h>
 #include <algorithm>
 #include <cmath>
@@ -25,6 +24,10 @@
 #include <exception>
 #include <typeinfo>
 #include <utility>
+
+#ifdef WITH_THERMO_RAW // installed with an OpenMS that reads .raw files only
+  #include <OpenMS/FORMAT/ThermoRawFile.h>
+#endif
 
 namespace OpenMS
 {

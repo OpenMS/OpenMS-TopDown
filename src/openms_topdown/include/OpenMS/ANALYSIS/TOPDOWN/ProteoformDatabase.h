@@ -41,7 +41,7 @@ every processed form (and every non-standard residue) and shuffles the others wi
 modifications moved with their residues.
 @ingroup Topdown
 */
-class OPENMS_DLLAPI ProteoformDatabase
+class ProteoformDatabase
 {
 public:
   /// a modification fixed on an entry
