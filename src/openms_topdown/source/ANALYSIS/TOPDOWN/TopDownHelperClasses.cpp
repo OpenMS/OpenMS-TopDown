@@ -22,7 +22,6 @@
 #include <map>
 #include <set>
 #include <exception>
-#include <typeinfo>
 #include <utility>
 
 #ifdef WITH_THERMO_RAW // installed with an OpenMS that reads .raw files only
