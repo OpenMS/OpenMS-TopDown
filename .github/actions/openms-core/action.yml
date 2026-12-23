@@ -173,7 +173,7 @@ runs:
           # configuration below or when OpenMS-TopDown needs a newer core. The
           # ref ends with ':', which no git ref name contains, so the prefix of
           # 'develop' does not match 'develop-foo'.
-          echo "key_prefix=openms-core-v1-$RUNNER_OS-$RUNNER_ARCH-$REF:"
+          echo "key_prefix=openms-core-v2-$RUNNER_OS-$RUNNER_ARCH-$REF:"
         } >>"$GITHUB_OUTPUT"
 
     - name: Restore a Cached Build of the Core
