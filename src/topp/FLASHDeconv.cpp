@@ -6,12 +6,15 @@
 // $Authors: Kyowon Jeong, Jihyung Kim $
 // --------------------------------------------------------------------------
 //#define TRAIN_OUT  //
+#include "TopDownDocumentationURL.h"
+
 #include <OpenMS/ANALYSIS/TOPDOWN/DeconvolvedSpectrum.h>
 #include <OpenMS/CONCEPT/LogStream.h>
 #include <fstream>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHDeconvAlgorithm.h>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHHugePages.h>
 #include <OpenMS/ANALYSIS/TOPDOWN/FLASHQuantAlgorithm.h>
+#include <OpenMS/ANALYSIS/TOPDOWN/TopDownHelperClasses.h>
 #include <OpenMS/APPLICATIONS/TOPPBase.h>
 #include <OpenMS/DATASTRUCTURES/ListUtils.h>
 #include <OpenMS/FORMAT/FLASHDeconvFeatureFile.h>
@@ -64,6 +67,11 @@ public:
                {Citation {"Jeong K, Kim J, Gaikwad M et al.", "FLASHDeconv: Ultrafast, High-Quality Feature Deconvolution for Top-Down Proteomics",
                           "Cell Syst 2020 Feb 26;10(2):213-218.e6", "10.1016/j.cels.2020.01.003"}})
   {
+  }
+
+  std::string getDocumentationURL() const override
+  {
+    return TopDown::documentationURL("FLASHDeconv");
   }
 
 protected:
@@ -306,10 +314,10 @@ protected:
       opt.setMSLevels(ms_levels);
     }
 
-    FLASHHelperClasses::loadExperiment(in_file, map, opt, log_type_, getStringOption_("raw_spectra") == "profile");
+    TopDownHelperClasses::loadExperiment(in_file, map, opt, log_type_, getStringOption_("raw_spectra") == "profile");
 
     std::vector<DeconvolvedSpectrum> deconvolved_spectra;
-    std::vector<FLASHHelperClasses::MassFeature> deconvolved_features;
+    std::vector<TopDownHelperClasses::MassFeature> deconvolved_features;
     std::map<int, double> scan_rt_map;
 
     // -quant: the MS1 spectra as loaded (FLASHDeconv removes low peaks from map in place)
